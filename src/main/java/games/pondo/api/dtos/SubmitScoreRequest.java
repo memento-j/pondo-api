@@ -33,7 +33,7 @@ public record SubmitScoreRequest (
 
     //use list here so each element can be validating using list methods
     @NotNull 
-    //half circle has one round. ScoreService checks the exact number for each game
+    //from 2 rounds (ripple) to 5 (downstream). ScoreService checks the exact number for each game
     @Size(min = 1, max = 5)
     List<@Min(0) @Max(100) Integer> roundScores,
 

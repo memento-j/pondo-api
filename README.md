@@ -20,7 +20,7 @@ site uses to show "you beat X% of players" and a score chart.
 |---|---|---|
 | `POST` | `/api/v1/scores` | Submit a finished puzzle and get the score distribution back |
 | `GET` | `/api/v1/scores?game=slice&puzzle=14` | Get the score distribution for a puzzle |
-| `GET` | `/api/v1/cuts?country=JP&mode=half` | Get up to 300 random Slice cuts for a country, plus the total count. `mode` is `half`, or `fraction10`, `fraction25`, `fraction33`, `fraction75` for Slice Fraction (scores: `game=slice_fraction`). `mode=circle` gets Half Circle taps, `x` and `y` instead of a line (scores: `game=slice_circle`, one round) |
+| `GET` | `/api/v1/cuts?country=JP&mode=half` | Get up to 300 random Slice cuts for a country, plus the total count. `mode` is `half`, or `fraction10`, `fraction25`, `fraction33`, `fraction75` for Slice Fraction (scores: `game=slice_fraction`). `mode=circle` gets Ripple taps, `x` and `y` instead of a line (scores: `game=slice_circle`, two rounds) |
 | `POST` | `/api/v1/cuts` | Save one practice cut |
 | `GET` | `/actuator/health` | Health check |
 
