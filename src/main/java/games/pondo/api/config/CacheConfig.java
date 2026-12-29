@@ -25,6 +25,12 @@ public class CacheConfig {
                         .maximumSize(500)
                         .build());
 
+        manager.registerCustomCache("cuts",
+                Caffeine.newBuilder()
+                        .expireAfterWrite(Duration.ofSeconds(60))
+                        .maximumSize(500)
+                        .build());
+
         return manager;
     }
 }

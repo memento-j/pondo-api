@@ -38,5 +38,8 @@ public record SubmitScoreRequest (
 
     @NotNull 
     @Size(min = 4, max = 5)
-    List<Boolean> hintsUsed
+    List<Boolean> hintsUsed,
+
+    //optional, slice only. no @Valid on purpose: a bad cut is skipped, never fails the score
+    List<CutRequest> cuts
 ) {}

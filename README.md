@@ -20,6 +20,8 @@ site uses to show "you beat X% of players" and a score chart.
 |---|---|---|
 | `POST` | `/api/v1/scores` | Submit a finished puzzle and get the score distribution back |
 | `GET` | `/api/v1/scores?game=slice&puzzle=14` | Get the score distribution for a puzzle |
+| `GET` | `/api/v1/cuts?country=JP&mode=half` | Get up to 300 random Slice cuts for a country, plus the total count |
+| `POST` | `/api/v1/cuts` | Save one practice cut |
 | `GET` | `/actuator/health` | Health check |
 
 Both score endpoints return the distribution of total scores plus the
@@ -34,6 +36,9 @@ distribution for each round.
   rounds, points per round, total matches the rounds) before being saved.
 - **Caching.** Distributions are cached for a short time, so heavy traffic
   doesn't mean heavy database load.
+- **Cuts.** A finished Slice puzzle also sends where each cut was made. They
+  are saved without the per-puzzle ID and with only the day, so a cut can't be
+  matched to a score. A bad cut is skipped and never fails the score.
 - **Rate limiting.** Requests are limited per IP.
 - **No personal data.** No accounts and no names. Just scores, the
   per-puzzle ID and a timestamp.

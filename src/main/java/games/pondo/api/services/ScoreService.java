@@ -21,9 +21,11 @@ import games.pondo.api.repositories.ScoreRepository;
 public class ScoreService {
     //gives this class (score service) access to the score repository
     private final ScoreRepository scoreRepository;
+    private final CutService cutService;
 
-    public ScoreService(ScoreRepository scoreRepository) {
+    public ScoreService(ScoreRepository scoreRepository, CutService cutService) {
         this.scoreRepository = scoreRepository;
+        this.cutService = cutService;
     }
 
     //now the methods that provide the business logic for the score service
@@ -61,6 +63,8 @@ public class ScoreService {
                         scoreReq.hintsUsed()
                     )
                 );
+                //only after a new score is saved, so a resubmit never saves the cuts twice
+                cutService.saveDailyCuts(currentGame, scoreReq.puzzle(), scoreReq.cuts());
             } catch(DataIntegrityViolationException e) {
                 //database rejects write because a rule on the table is broken
                 //ex: unique constraint, not null column is null, etc.

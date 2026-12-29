@@ -1,0 +1,85 @@
+package games.pondo.api.services;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyIterable;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.web.server.ResponseStatusException;
+
+import games.pondo.api.dtos.CutRequest;
+import games.pondo.api.dtos.PracticeCutRequest;
+import games.pondo.api.models.Cut;
+import games.pondo.api.models.Game;
+import games.pondo.api.repositories.CutRepository;
+
+//no database needed, the repository is a mock
+class CutServiceTest {
+    private final CutRepository repository = mock(CutRepository.class);
+    private final CutService service = new CutService(repository);
+
+    private static final CutRequest GOOD = new CutRequest("JP", "half", 1.5, 498.3, 0.468);
+
+    @SuppressWarnings("unchecked")
+    private List<Cut> savedDaily(List<CutRequest> cuts) {
+        service.saveDailyCuts(Game.SLICE, 70, cuts);
+        ArgumentCaptor<Iterable<Cut>> saved = ArgumentCaptor.forClass(Iterable.class);
+        verify(repository).saveAll(saved.capture());
+        return (List<Cut>) saved.getValue();
+    }
+
+    @Test
+    void savesOnlyTheGoodCutsOfADay() {
+        List<Cut> saved = savedDaily(Arrays.asList(GOOD, null, new CutRequest("japan", "half", 1.5, 0.0, 0.5), new CutRequest("JP", "half", Double.NaN, 0.0, 0.5)));
+        assertEquals(1, saved.size());
+        assertEquals("JP", saved.get(0).getCountry());
+        assertEquals(498.3, saved.get(0).getLineOffset());
+        assertFalse(saved.get(0).getPractice());
+        //only the day is kept
+        assertEquals(0, saved.get(0).getCreatedAt().getEpochSecond() % 86400);
+    }
+
+    @Test
+    void neverFailsTheScore() {
+        when(repository.saveAll(anyIterable())).thenThrow(new DataAccessResourceFailureException("down"));
+        assertDoesNotThrow(() -> service.saveDailyCuts(Game.SLICE, 70, List.of(GOOD)));
+        assertDoesNotThrow(() -> service.saveDailyCuts(Game.SLICE, 70, null));
+    }
+
+    @Test
+    void ignoresAListLongerThanTheDay() {
+        service.saveDailyCuts(Game.SLICE, 70, Collections.nCopies(5, GOOD));
+        verify(repository, never()).saveAll(anyIterable());
+    }
+
+    @Test
+    void flagsPracticeCuts() {
+        service.savePracticeCut(new PracticeCutRequest(1, GOOD));
+        ArgumentCaptor<Cut> saved = ArgumentCaptor.forClass(Cut.class);
+        verify(repository).save(saved.capture());
+        assertTrue(saved.getValue().getPractice());
+    }
+
+    @Test
+    void rejectsBadPracticeCutsAndBadReads() {
+        assertThrows(ResponseStatusException.class, () -> service.savePracticeCut(new PracticeCutRequest(1, new CutRequest("JP", "half", Math.PI, 0.0, 0.5))));
+        assertThrows(ResponseStatusException.class, () -> service.savePracticeCut(new PracticeCutRequest(1, new CutRequest("JP", "third", 1.0, 0.0, 0.5))));
+        verify(repository, never()).save(any());
+        assertThrows(ResponseStatusException.class, () -> service.getCuts("japan", "half"));
+        assertThrows(ResponseStatusException.class, () -> service.getCuts("JP", "nope"));
+    }
+}
