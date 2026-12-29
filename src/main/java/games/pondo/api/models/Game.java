@@ -2,6 +2,7 @@ package games.pondo.api.models;
 
 public enum Game {
     SLICE(4, 100),
+    SLICE_FRACTION(4, 100),
     DOWNSTREAM(5, 4);
 
     private final int totalRounds;

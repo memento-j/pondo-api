@@ -54,6 +54,14 @@ class CutServiceTest {
     }
 
     @Test
+    void acceptsEveryFraction() {
+        for (String mode : List.of("half", "fraction10", "fraction25", "fraction33", "fraction75")) {
+            assertDoesNotThrow(() -> service.getCuts("JP", mode));
+        }
+        assertThrows(ResponseStatusException.class, () -> service.getCuts("JP", "fraction50"));
+    }
+
+    @Test
     void neverFailsTheScore() {
         when(repository.saveAll(anyIterable())).thenThrow(new DataAccessResourceFailureException("down"));
         assertDoesNotThrow(() -> service.saveDailyCuts(Game.SLICE, 70, List.of(GOOD)));

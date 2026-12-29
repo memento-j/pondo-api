@@ -19,7 +19,7 @@ import games.pondo.api.repositories.CutRepository;
 @Service
 public class CutService {
     //what a round can ask for. new variants add theirs here
-    private static final Set<String> MODES = Set.of("half");
+    private static final Set<String> MODES = Set.of("half", "fraction10", "fraction25", "fraction33", "fraction75");
 
     //the board is 1000 x 1000, so no line across it is further than its diagonal (~1414)
     private static final double MAX_OFFSET = 1500;
