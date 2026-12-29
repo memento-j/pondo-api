@@ -14,7 +14,7 @@ public interface CutRepository extends JpaRepository<Cut, UUID> {
 
     //offset is a reserved word in postgres so it needs the quotes
     @Query(value = """
-        SELECT line_angle AS angle, line_offset AS "offset", cut_share AS share
+        SELECT line_angle AS angle, line_offset AS "offset", cut_share AS share, tap_x AS x, tap_y AS y
         FROM cuts
         WHERE country = :country AND mode = :mode
         ORDER BY random()

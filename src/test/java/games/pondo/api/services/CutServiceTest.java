@@ -3,6 +3,7 @@ package games.pondo.api.services;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -32,7 +33,7 @@ class CutServiceTest {
     private final CutRepository repository = mock(CutRepository.class);
     private final CutService service = new CutService(repository);
 
-    private static final CutRequest GOOD = new CutRequest("JP", "half", 1.5, 498.3, 0.468);
+    private static final CutRequest GOOD = new CutRequest("JP", "half", 1.5, 498.3, 0.468, null, null);
 
     @SuppressWarnings("unchecked")
     private List<Cut> savedDaily(List<CutRequest> cuts) {
@@ -44,7 +45,7 @@ class CutServiceTest {
 
     @Test
     void savesOnlyTheGoodCutsOfADay() {
-        List<Cut> saved = savedDaily(Arrays.asList(GOOD, null, new CutRequest("japan", "half", 1.5, 0.0, 0.5), new CutRequest("JP", "half", Double.NaN, 0.0, 0.5)));
+        List<Cut> saved = savedDaily(Arrays.asList(GOOD, null, new CutRequest("japan", "half", 1.5, 0.0, 0.5, null, null), new CutRequest("JP", "half", Double.NaN, 0.0, 0.5, null, null)));
         assertEquals(1, saved.size());
         assertEquals("JP", saved.get(0).getCountry());
         assertEquals(498.3, saved.get(0).getLineOffset());
@@ -55,10 +56,31 @@ class CutServiceTest {
 
     @Test
     void acceptsEveryFraction() {
-        for (String mode : List.of("half", "fraction10", "fraction25", "fraction33", "fraction75")) {
+        for (String mode : List.of("half", "fraction10", "fraction25", "fraction33", "fraction75", "circle")) {
             assertDoesNotThrow(() -> service.getCuts("JP", mode));
         }
         assertThrows(ResponseStatusException.class, () -> service.getCuts("JP", "fraction50"));
+    }
+
+    @Test
+    void savesTapsWithOnlyTheirPoint() {
+        List<Cut> saved = savedDaily(List.of(
+            new CutRequest("ZA", "circle", 1.5, 498.3, 0.5, 712.4, 380.1),
+            new CutRequest("ZA", "circle", null, null, null, 1000.5, 380.1),
+            new CutRequest("ZA", "circle", null, null, null, Double.NaN, 380.1),
+            new CutRequest("ZA", "circle", 1.5, 498.3, 0.5, null, null)
+        ));
+        assertEquals(1, saved.size());
+        assertEquals(712.4, saved.get(0).getTapX());
+        assertEquals(380.1, saved.get(0).getTapY());
+        assertNull(saved.get(0).getLineAngle());
+        assertNull(saved.get(0).getCutShare());
+    }
+
+    @Test
+    void aCutNeverCarriesATap() {
+        List<Cut> saved = savedDaily(List.of(new CutRequest("JP", "half", 1.5, 498.3, 0.468, 10.0, 20.0)));
+        assertNull(saved.get(0).getTapX());
     }
 
     @Test
@@ -84,8 +106,8 @@ class CutServiceTest {
 
     @Test
     void rejectsBadPracticeCutsAndBadReads() {
-        assertThrows(ResponseStatusException.class, () -> service.savePracticeCut(new PracticeCutRequest(1, new CutRequest("JP", "half", Math.PI, 0.0, 0.5))));
-        assertThrows(ResponseStatusException.class, () -> service.savePracticeCut(new PracticeCutRequest(1, new CutRequest("JP", "third", 1.0, 0.0, 0.5))));
+        assertThrows(ResponseStatusException.class, () -> service.savePracticeCut(new PracticeCutRequest(1, new CutRequest("JP", "half", Math.PI, 0.0, 0.5, null, null))));
+        assertThrows(ResponseStatusException.class, () -> service.savePracticeCut(new PracticeCutRequest(1, new CutRequest("JP", "third", 1.0, 0.0, 0.5, null, null))));
         verify(repository, never()).save(any());
         assertThrows(ResponseStatusException.class, () -> service.getCuts("japan", "half"));
         assertThrows(ResponseStatusException.class, () -> service.getCuts("JP", "nope"));

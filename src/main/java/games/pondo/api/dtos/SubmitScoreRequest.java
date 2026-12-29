@@ -33,11 +33,12 @@ public record SubmitScoreRequest (
 
     //use list here so each element can be validating using list methods
     @NotNull 
-    @Size(min = 4, max = 5)
+    //half circle has one round. ScoreService checks the exact number for each game
+    @Size(min = 1, max = 5)
     List<@Min(0) @Max(100) Integer> roundScores,
 
     @NotNull 
-    @Size(min = 4, max = 5)
+    @Size(min = 1, max = 5)
     List<Boolean> hintsUsed,
 
     //optional, slice only. no @Valid on purpose: a bad cut is skipped, never fails the score

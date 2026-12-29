@@ -36,15 +36,20 @@ public class Cut {
 
     //the line on the country's 0-1000 board: which way it faces (radians, 0 to pi)
     //and how far it is from the board's corner
-    @Column(nullable = false)
+    //empty for a tap
     private Double lineAngle;
 
-    @Column(nullable = false)
     private Double lineOffset;
 
-    //the share of the population it cut off, 0 to 1
-    @Column(nullable = false)
+    //the share of the population it cut off, 0 to 1. empty for a tap
     private Double cutShare;
+
+    //half circle only: the tapped point on the same board
+    @Column(name = "tap_x")
+    private Double tapX;
+
+    @Column(name = "tap_y")
+    private Double tapY;
 
     @Column(nullable = false)
     private Boolean practice;
@@ -57,7 +62,7 @@ public class Cut {
     public Cut() {
     }
 
-    public Cut(String game, Integer puzzle, String country, String mode, Double lineAngle, Double lineOffset, Double cutShare, Boolean practice) {
+    public Cut(String game, Integer puzzle, String country, String mode, Double lineAngle, Double lineOffset, Double cutShare, Double tapX, Double tapY, Boolean practice) {
         this.game = game;
         this.puzzle = puzzle;
         this.country = country;
@@ -65,6 +70,8 @@ public class Cut {
         this.lineAngle = lineAngle;
         this.lineOffset = lineOffset;
         this.cutShare = cutShare;
+        this.tapX = tapX;
+        this.tapY = tapY;
         this.practice = practice;
         this.createdAt = Instant.now().truncatedTo(ChronoUnit.DAYS);
     }
@@ -101,6 +108,14 @@ public class Cut {
 
     public Double getCutShare() {
         return this.cutShare;
+    }
+
+    public Double getTapX() {
+        return this.tapX;
+    }
+
+    public Double getTapY() {
+        return this.tapY;
     }
 
     public Boolean getPractice() {

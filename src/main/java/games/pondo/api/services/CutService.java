@@ -19,7 +19,13 @@ import games.pondo.api.repositories.CutRepository;
 @Service
 public class CutService {
     //what a round can ask for. new variants add theirs here
-    private static final Set<String> MODES = Set.of("half", "fraction10", "fraction25", "fraction33", "fraction75");
+    private static final Set<String> MODES = Set.of("half", "fraction10", "fraction25", "fraction33", "fraction75", "circle");
+
+    //half circle rounds are a tapped point, not a line
+    private static final String TAP_MODE = "circle";
+
+    //the board's side, so every tap on a country is inside it
+    private static final double BOARD = 1000;
 
     //the board is 1000 x 1000, so no line across it is further than its diagonal (~1414)
     private static final double MAX_OFFSET = 1500;
@@ -67,14 +73,30 @@ public class CutService {
     }
 
     private Cut toCut(Game game, Integer puzzle, CutRequest cut, boolean practice) {
-        return new Cut(game.name(), puzzle, cut.country(), cut.mode(), cut.angle(), cut.offset(), cut.share(), practice);
+        //only the fields the mode uses, whatever else was sent
+        if (TAP_MODE.equals(cut.mode())) {
+            return new Cut(game.name(), puzzle, cut.country(), cut.mode(), null, null, null, cut.x(), cut.y(), practice);
+        }
+        return new Cut(game.name(), puzzle, cut.country(), cut.mode(), cut.angle(), cut.offset(), cut.share(), null, null, practice);
     }
 
     private boolean isValid(CutRequest cut) {
         return cut != null
                 && isCountry(cut.country())
                 && isMode(cut.mode())
-                && cut.angle() != null && cut.angle() >= 0 && cut.angle() < Math.PI
+                && (TAP_MODE.equals(cut.mode()) ? isTap(cut) : isLine(cut));
+    }
+
+    private boolean isTap(CutRequest cut) {
+        return onBoard(cut.x()) && onBoard(cut.y());
+    }
+
+    private boolean onBoard(Double value) {
+        return value != null && value >= 0 && value <= BOARD;
+    }
+
+    private boolean isLine(CutRequest cut) {
+        return cut.angle() != null && cut.angle() >= 0 && cut.angle() < Math.PI
                 && cut.offset() != null && Math.abs(cut.offset()) <= MAX_OFFSET
                 && cut.share() != null && cut.share() >= 0 && cut.share() <= 1;
     }
