@@ -29,7 +29,7 @@ services:
             #tells postgres where data is stored in the container
             PGDATA: /data/postgres
         ports:
-            - "5332:5432"
+            - "127.0.0.1:5332:5432"
         volumes:
             - db:/data/postgres
         networks:
